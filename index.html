@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Court Build Planner</title>
+<style>
+  :root { --bg:#0b0e14; --card:#141925; --line:#232a3a; --ink:#e8edf6; --dim:#8b95ab; --accent:#4ea1ff; --good:#36d07f; --warn:#ffb020; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:720px; margin:0 auto; padding:16px 16px calc(32px + env(safe-area-inset-bottom)); }
+  header h1 { margin:8px 0 2px; font-size:27px; font-weight:800; letter-spacing:.2px; }
+  header p { margin:0 0 14px; color:var(--dim); font-size:13px; }
+  .bar { display:flex; gap:8px; margin:0 0 16px; flex-wrap:wrap; }
+  button { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:active { transform:translateY(1px); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#05101f; font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 14px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; }
+  .grp { margin-bottom:12px; }
+  .grp h3 { margin:0 0 6px; font-size:13px; color:var(--accent); }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 0; }
+  .row label { font-size:14px; }
+  .row input { width:66px; text-align:center; background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:7px; font-size:15px; }
+  .pill { display:inline-block; background:#0f2a1c; color:var(--good); border:1px solid #1e5a3c; border-radius:999px; padding:4px 10px; margin:0 6px 6px 0; font-size:13px; }
+  .locked { padding:8px 0; border-bottom:1px solid var(--line); }
+  .locked:last-child { border-bottom:0; }
+  .locked .t { display:flex; justify-content:space-between; gap:10px; }
+  .locked .gap { color:var(--warn); font-weight:600; white-space:nowrap; }
+  .locked .need { color:var(--dim); font-size:13px; margin-top:2px; }
+  .next { font-size:17px; }
+  .next b { color:var(--good); }
+  .empty { color:var(--dim); font-size:14px; }
+  .pro { background:linear-gradient(135deg,#1a2130,#141925); }
+  .pro .soon { color:var(--warn); font-size:12px; border:1px solid var(--warn); border-radius:999px; padding:1px 8px; margin-left:6px; }
+  footer { color:var(--dim); font-size:12px; line-height:1.6; margin-top:8px; }
+  footer a { color:var(--dim); }
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e14"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Court Build Planner</h1>
+    <p>NBA 2K27 badge &amp; takeover unlock planner. Fan-made, unofficial. Offline, no account.</p>
+  </header>
+  <div class="bar">
+    <button class="primary" id="sample">Load sample build</button>
+    <button id="clear">Clear</button>
+  </div>
+
+  <div class="card">
+    <h2>Next buy</h2>
+    <div class="next" id="next"></div>
+  </div>
+
+  <div class="card">
+    <h2>Your attributes</h2>
+    <div id="form"></div>
+  </div>
+
+  <div class="card">
+    <h2>Unlocked now</h2>
+    <div id="unlocked"></div>
+  </div>
+
+  <div class="card">
+    <h2>Closest unlocks</h2>
+    <div id="locked"></div>
+  </div>
+
+  <div class="card pro">
+    <h2>Pro <span class="soon">coming</span></h2>
+    <div class="empty">Save and compare multiple builds, and share a build with a link. The planner stays free.</div>
+  </div>
+
+  <footer>
+    Not affiliated with, endorsed by, or sponsored by 2K Games or Take-Two Interactive. "NBA 2K27" is a trademark of its owner, used here only to describe what this fan tool plans for.
+    Gate data is community-sourced and may change with game patches. Everything stays on your device.
+  </footer>
+</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script></body>
+</html>
