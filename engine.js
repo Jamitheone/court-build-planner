@@ -31,6 +31,21 @@ const VC_COST_PER_POINT = null; // UNKNOWN. Never invent a number.
 
 function val(attrs, stat) { return Math.max(0, Math.min(99, Number(attrs[stat]) || 0)); }
 
+// Per-build cap for a stat (what the build lets you raise it to). 99 = no cap entered.
+function cap(caps, stat) {
+  var c = caps && caps[stat];
+  if (c == null || c === "" || Number.isNaN(Number(c))) return 99;
+  return Math.max(0, Math.min(99, Number(c)));
+}
+
+// A locked gate is unreachable if its requirement can never be met under the caps.
+// "any": unreachable only if EVERY requirement's threshold exceeds its cap. "all": if ANY does.
+function gateReachable(caps, gate) {
+  if (!caps) return true;
+  var fits = gate.need.map(function (nn) { return nn[1] <= cap(caps, nn[0]); });
+  return gate.mode === "all" ? fits.every(Boolean) : fits.some(Boolean);
+}
+
 function gateUnlocked(attrs, gate) {
   const hits = gate.need.map(([stat, need]) => val(attrs, stat) >= need);
   return gate.mode === "all" ? hits.every(Boolean) : hits.some(Boolean);
@@ -49,25 +64,29 @@ function gateGap(attrs, gate) {
 }
 
 // Locked gates sorted by how close they are (fewest points first) = the plan order.
-function nearestLocked(attrs) {
+// Pass caps to mark gates that are unreachable under the build's caps (sorted last).
+function nearestLocked(attrs, caps) {
   return GATES.filter((g) => !gateUnlocked(attrs, g))
     .map((g) => ({
       name: g.name,
       gap: gateGap(attrs, g),
       mode: g.mode,
-      need: g.need.map(([stat, threshold]) => ({ stat, threshold, now: val(attrs, stat), short: Math.max(0, threshold - val(attrs, stat)) })),
+      reachable: gateReachable(caps, g),
+      need: g.need.map(([stat, threshold]) => ({ stat, threshold, now: val(attrs, stat), short: Math.max(0, threshold - val(attrs, stat)), cap: cap(caps, stat) })),
     }))
-    .sort((a, b) => a.gap - b.gap);
+    .sort((a, b) => (a.reachable === b.reachable ? a.gap - b.gap : a.reachable ? -1 : 1));
 }
 
 // Next-buy: the single attribute that, raised, unlocks the most not-yet-unlocked gates soonest.
 // Scores each attribute by how many locked gates it is the nearest path for, then by smallest total gap.
-function nextBuy(attrs) {
-  const locked = nearestLocked(attrs);
+function nextBuy(attrs, caps) {
+  const locked = nearestLocked(attrs, caps).filter((g) => g.reachable);
   const score = {}; // stat -> {count, totalGap}
+  const hasRoom = (stat) => val(attrs, stat) < cap(caps, stat); // skip attrs already at their cap
   for (const g of locked) {
-    // the requirement(s) that drive this gate's gap
-    const drivers = g.mode === "all" ? g.need.filter((n) => n.short > 0) : [g.need.filter((n) => n.short > 0).sort((a, b) => a.short - b.short)[0]].filter(Boolean);
+    // the requirement(s) that drive this gate's gap (only ones you can still raise)
+    const open = g.need.filter((n) => n.short > 0 && hasRoom(n.stat));
+    const drivers = g.mode === "all" ? open : [open.sort((a, b) => a.short - b.short)[0]].filter(Boolean);
     for (const d of drivers) {
       if (!d) continue;
       score[d.stat] = score[d.stat] || { count: 0, totalGap: 0 };
@@ -91,6 +110,6 @@ function problems(attrs) {
   return p;
 }
 
-const API = { GROUPS, ALL_ATTRS, GATES, gateUnlocked, unlockedGates, gateGap, nearestLocked, nextBuy, problems, VC_COST_PER_POINT };
+const API = { GROUPS, ALL_ATTRS, GATES, gateUnlocked, unlockedGates, gateGap, nearestLocked, nextBuy, problems, cap, gateReachable, VC_COST_PER_POINT };
 if (typeof module !== "undefined") module.exports = API;
 if (typeof window !== "undefined") window.ENGINE = API;

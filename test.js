@@ -35,6 +35,28 @@ const nb = E.nextBuy({ "Three-Point": 80 });
 ok(nb.pick === "Three-Point", "nextBuy at 3pt80 picks Three-Point, got " + nb.pick);
 ok(nb.vc_cost_per_point === null, "no invented VC price");
 
+// Caps: a gate whose path exceeds the cap is unreachable and sorts last.
+const blurGate = E.GATES.find((g) => g.name === "Blur takeover"); // 'all': Ball Handle 85 AND Speed With Ball 80
+ok(!E.gateReachable({ "Ball Handle": 80, "Speed With Ball": 99 }, blurGate), "blur unreachable when Ball Handle capped at 80 ('all')");
+ok(E.gateReachable({ "Ball Handle": 90, "Speed With Ball": 90 }, blurGate), "blur reachable when both caps clear the thresholds");
+const deadeyeGold = E.GATES.find((g) => g.name === "Deadeye badge, gold"); // 'any': 3pt92 OR mr92
+ok(E.gateReachable({ "Three-Point": 85, "Mid-Range": 99 }, deadeyeGold), "deadeye gold ('any') still reachable via Mid-Range when 3pt capped");
+const setFireSilver = E.GATES.find((g) => g.name === "Set and Fire badge, silver"); // 'any', 3pt78
+ok(!E.gateReachable({ "Three-Point": 70 }, setFireSilver), "set&fire silver unreachable at 3pt cap 70 ('any', only path)");
+// Reachable gates sort before unreachable ones.
+const nlc = E.nearestLocked({ "Three-Point": 60 }, { "Three-Point": 70 });
+ok(nlc[nlc.length - 1].reachable === false, "unreachable gate sorts last");
+ok(nlc[0].reachable === true, "a reachable gate sorts first");
+// nextBuy ignores attrs already at cap.
+const nbc = E.nextBuy({ "Three-Point": 85, "Mid-Range": 60 }, { "Three-Point": 85 }); // 3pt maxed, only MR can move
+ok(nbc.pick !== "Three-Point", "nextBuy skips Three-Point when it is at its cap, got " + nbc.pick);
+// No caps passed = unconstrained (base behavior unchanged). Test BOTH undefined and explicit null
+// (render passes null; cap(null) must be 99, not 0 -> else hasRoom is always false and nextBuy returns nothing).
+ok(E.cap(null, "Three-Point") === 99 && E.cap(undefined, "Three-Point") === 99, "cap(null/undefined) = 99");
+ok(E.gateReachable(null, deadeyeGold) === true, "no caps -> everything reachable");
+ok(E.nextBuy({ "Three-Point": 80 }).pick === "Three-Point", "nextBuy(undefined caps) unchanged");
+ok(E.nextBuy({ "Three-Point": 80 }, null).pick === "Three-Point", "nextBuy(null caps) unchanged");
+
 // Validation: out-of-range flagged, blanks ignored.
 ok(E.problems({ "Three-Point": 120 }).length === 1, "120 out of range flagged");
 ok(E.problems({ "Three-Point": "" }).length === 0, "blank ignored");

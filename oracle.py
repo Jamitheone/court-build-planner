@@ -19,13 +19,18 @@ with sync_playwright() as p:
         pg.click('#sample'); pg.wait_for_selector('#unlocked .pill')
         pills = pg.locator('#unlocked .pill').count()
         nexttxt = pg.inner_text('#next'); locked = pg.locator('#locked .locked').count()
+        # Caps mode: cap Three-Point at 85 -> a 3pt-only locked gate (Set and Fire gold, 89) becomes unreachable (dimmed).
+        pg.click('#caps'); pg.wait_for_selector('input.cap')
+        pg.fill('input[data-cap="Three-Point"]', '85')
+        pg.wait_for_selector('#locked .locked.dim')
+        capped = pg.locator('#locked .locked.dim').count()
         ctx.set_offline(True); pg.reload(); pg.wait_for_selector('.grp h3'); off = pg.locator('.grp h3').count()
         overflow = pg.evaluate('document.documentElement.scrollWidth > innerWidth')
         pg.screenshot(path=f'oracle_{w}x{h}.png')
         ok = (not errs and sw and m['name'] == 'Court Build Planner' and pills >= 1
-              and 'Raise' in nexttxt and locked >= 1 and off == 5 and not overflow)
+              and 'Raise' in nexttxt and locked >= 1 and capped >= 1 and off == 5 and not overflow)
         bad += not ok
-        print(f'{w}x{h}: pills={pills} next={nexttxt[:40]!r} locked={locked} console_errors={len(errs)} {errs} '
+        print(f'{w}x{h}: pills={pills} next={nexttxt[:40]!r} locked={locked} capped_out={capped} console_errors={len(errs)} {errs} '
               f'manifest={m["name"]!r} sw_active={sw} offline_groups={off} h_overflow={overflow} -> {"PASS" if ok else "FAIL"}')
     b.close()
 sys.exit(bad)

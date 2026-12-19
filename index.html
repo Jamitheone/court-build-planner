@@ -21,12 +21,16 @@
   .grp h3 { margin:0 0 6px; font-size:13px; color:var(--accent); }
   .row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 0; }
   .row label { font-size:14px; }
+  .inputs { display:flex; gap:6px; }
   .row input { width:66px; text-align:center; background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:7px; font-size:15px; }
+  .row input.cap { width:58px; border-style:dashed; color:var(--dim); }
   .pill { display:inline-block; background:#0f2a1c; color:var(--good); border:1px solid #1e5a3c; border-radius:999px; padding:4px 10px; margin:0 6px 6px 0; font-size:13px; }
   .locked { padding:8px 0; border-bottom:1px solid var(--line); }
   .locked:last-child { border-bottom:0; }
   .locked .t { display:flex; justify-content:space-between; gap:10px; }
   .locked .gap { color:var(--warn); font-weight:600; white-space:nowrap; }
+  .locked.dim { opacity:.55; }
+  .locked .gap.unreach { color:var(--dim); font-weight:500; }
   .locked .need { color:var(--dim); font-size:13px; margin-top:2px; }
   .next { font-size:17px; }
   .next b { color:var(--good); }
@@ -45,6 +49,7 @@
   </header>
   <div class="bar">
     <button class="primary" id="sample">Load sample build</button>
+    <button id="caps">Set caps</button>
     <button id="clear">Clear</button>
   </div>
 
